@@ -39,15 +39,25 @@ if uploaded_file is not None:
 
     if method == "Histogram Equalization":
 
-        lab = cv2.cvtColor(img, cv2.COLOR_RGB2LAB)
-        l, a, b = cv2.split(lab)
+    # Reduce noise
+    denoised = cv2.fastNlMeansDenoisingColored(
+        img, None, 5, 5, 7, 21
+    )
 
-        l_eq = cv2.equalizeHist(l)
+    # Convert to LAB
+    lab = cv2.cvtColor(denoised, cv2.COLOR_RGB2LAB)
 
-        result = cv2.merge((l_eq, a, b))
-        enhanced = cv2.cvtColor(
-            result, cv2.COLOR_LAB2RGB
-        )
+    l, a, b = cv2.split(lab)
+
+    # Apply Histogram Equalization
+    l_eq = cv2.equalizeHist(l)
+
+    # Merge channels
+    result = cv2.merge((l_eq, a, b))
+
+    enhanced = cv2.cvtColor(
+        result, cv2.COLOR_LAB2RGB
+    )
 
     elif method == "CLAHE":
 
